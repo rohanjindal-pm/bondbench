@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Opt in to an exact sentence count with `checks=sentences` and `answer_value`
+  in a custom gold set.
+
 ## [0.1.0] - 2026-11-12
 
 First release, generalised from the single-script harness in
