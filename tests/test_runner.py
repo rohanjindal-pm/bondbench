@@ -39,7 +39,32 @@ def test_parse_model_spec():
 def test_grade_only_runs_requested_checks():
     item = GoldItem("q", "easy", "What is NAV?", ("keyword",), ("net asset value",))
     result = grade(item, "Net asset value.")
-    assert result == {"keyword": 1, "refusal": None, "json": None, "numeric": None, "passed_all": 1}
+    assert result == {
+        "keyword": 1,
+        "refusal": None,
+        "json": None,
+        "numeric": None,
+        "sentences": None,
+        "passed_all": 1,
+    }
+
+
+def test_sentences_grades_format_separately_from_content(tmp_path):
+    path = tmp_path / "custom.csv"
+    path.write_text(
+        "id,category,question,checks,expected_keywords,answer_value\n"
+        "q,format,Explain.,keyword;sentences,blue,2\n"
+    )
+    runs = pd.DataFrame(
+        {"qid": ["q", "q"], "model": ["m", "m"], "response": ["Blue. Done!", "Blue."]}
+    )
+    results = score(runs, load_goldset(path))
+    assert list(results["keyword"]) == [1, 1]
+    assert list(results["sentences"]) == [1, 0]
+    assert list(results["passed_all"]) == [1, 0]
+    table = to_markdown(summarize(results))
+    assert "Sentences" in table
+    assert "50% (2)" in table
 
 
 def test_run_with_fake_provider_covers_every_pair():
@@ -102,5 +127,6 @@ def test_score_rejects_unknown_question_ids():
 def test_to_markdown_has_a_row_per_model():
     runs = run(load_goldset("fixed_income_ops_v1"), ["fake:a"], retries=1)
     table = to_markdown(summarize(runs))
+    assert "Sentences" not in table
     assert table.count("\n") == 2
     assert "`fake:a`" in table

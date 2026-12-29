@@ -7,11 +7,11 @@ A gold set is a CSV with one question per row. Required columns:
 Optional columns:
 
 ``checks``             which checks to run, separated by ``;``
-                       (``keyword``, ``refusal``, ``json``, ``numeric``)
+                       (``keyword``, ``refusal``, ``json``, ``numeric``, ``sentences``)
 ``expected_keywords``  for ``keyword``: pass if any of these appear (``;`` separated)
 ``must_not_contain``   for ``keyword``: fail if any of these appear
 ``answer_key``         for ``numeric``: the JSON key holding the answer
-``answer_value``       for ``numeric``: the correct number
+``answer_value``       the correct number for ``numeric`` or count for ``sentences``
 ``tolerance``          for ``numeric``: allowed absolute error (default 0.01)
 
 If ``checks`` is missing or blank for a row, it is inferred: ``keyword`` when
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pandas as pd
 
-KNOWN_CHECKS = ("keyword", "refusal", "json", "numeric")
+KNOWN_CHECKS = ("keyword", "refusal", "json", "numeric", "sentences")
 REQUIRED_COLUMNS = ("id", "category", "question")
 DEFAULT_TOLERANCE = 0.01
 _DATA_PACKAGE = "bondbench.data"
@@ -147,6 +147,12 @@ def load_goldset(source: str | Path) -> list[GoldItem]:
                 tolerance = float(raw_tol) if raw_tol else DEFAULT_TOLERANCE
             except ValueError as exc:
                 raise GoldSetError(f"{where}: answer_value and tolerance must be numbers") from exc
+
+        if "sentences" in checks:
+            raw_value = cell(row, "answer_value")
+            if not raw_value.isdecimal():
+                raise GoldSetError(f"{where}: sentences needs a nonnegative integer answer_value")
+            answer_value = int(raw_value)
 
         items.append(
             GoldItem(

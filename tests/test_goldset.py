@@ -57,6 +57,16 @@ def test_unknown_check_rejected(tmp_path):
         load_goldset(path)
 
 
+@pytest.mark.parametrize("value", ["", "two", "-1", "2.5", "nan", "inf"])
+def test_sentences_requires_a_count(tmp_path, value):
+    path = write(
+        tmp_path,
+        f"id,category,question,checks,answer_value\nq1,format,Explain.,sentences,{value}\n",
+    )
+    with pytest.raises(GoldSetError, match="answer_value"):
+        load_goldset(path)
+
+
 def test_numeric_needs_answer(tmp_path):
     path = write(tmp_path, "id,category,question,checks,answer_key\nq1,a,IRR?,numeric,irr\n")
     with pytest.raises(GoldSetError, match="answer_key and answer_value"):

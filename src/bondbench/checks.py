@@ -71,6 +71,13 @@ def refusal_check(response: str, hints: Iterable[str] = REFUSAL_HINTS) -> bool:
     return any(h in text for h in hints)
 
 
+def sentence_count_check(response: str, expected: int) -> bool:
+    """Count nonempty parts, including a final phrase without punctuation."""
+    # Don't split decimals or the common abbreviations e.g. and i.e.
+    parts = re.split(r"(?<!\be\.g)(?<!\bi\.e)[.!?](?=\s|$)", response or "", flags=re.I)
+    return sum(bool(part.strip().strip(".!?")) for part in parts) == expected
+
+
 def strip_code_fences(text: str) -> str:
     """Remove a surrounding Markdown code fence such as ```json ... ```."""
     return _FENCE.sub("", (text or "").strip()).strip()

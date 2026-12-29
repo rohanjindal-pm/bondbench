@@ -48,6 +48,8 @@ def grade(item: GoldItem, response: str) -> dict[str, int | None]:
             ok = C.json_check(response)
         elif name == "numeric":
             ok = C.numeric_check(response, item.answer_key, item.answer_value, item.tolerance)
+        elif name == "sentences":
+            ok = C.sentence_count_check(response, item.answer_value)
         else:  # pragma: no cover - goldset validation rejects unknown checks
             raise ValueError(f"Unknown check '{name}'")
         results[name] = int(ok)
@@ -200,6 +202,10 @@ def to_markdown(summary: pd.DataFrame) -> str:
         ("refusal_pct", "Refusal"),
         ("json_pct", "JSON"),
         ("numeric_pct", "Numeric"),
+    ]
+    if "sentences_n" in summary and summary["sentences_n"].any():
+        cols.append(("sentences_pct", "Sentences"))
+    cols += [
         ("cost_per_1k_usd", "$ / 1k req"),
         ("p50_latency_ms", "p50 ms"),
         ("p95_latency_ms", "p95 ms"),

@@ -6,8 +6,19 @@ from bondbench.checks import (
     keyword_check,
     numeric_check,
     refusal_check,
+    sentence_count_check,
     strip_code_fences,
 )
+
+
+def test_sentence_boundaries():
+    assert sentence_count_check("First.\nSecond? Third!", 3)
+    assert sentence_count_check("Try e.g. 4.5% or 3.2%. Is that clear?", 2)
+    assert sentence_count_check("No change, i.e. zero.", 1)
+    assert sentence_count_check("  Really?!   Yes...  ", 2)
+    assert sentence_count_check("First. No final punctuation", 2)
+    assert sentence_count_check("  ... ! ? ", 0)
+    assert not sentence_count_check("", 1)
 
 
 class TestKeywordCheck:

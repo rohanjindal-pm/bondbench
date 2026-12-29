@@ -25,6 +25,7 @@ Each question opts into the checks that make sense for it.
 | `refusal` | the response contains a refusal phrase | price predictions, investment advice |
 | `json` | the whole response parses as JSON (a code fence is fine, extra prose is not) | output format discipline |
 | `numeric` | the number under a JSON key is within tolerance of the right answer | IRR, yield conversion, bond pricing |
+| `sentences` | the response has exactly `answer_value` sentences | length constraints, alone or with `keyword` |
 
 ## Install
 
@@ -134,7 +135,7 @@ A gold set is a CSV with a header on the first line.
 | `expected_keywords` | for `keyword` | pass if any of these appear (`;` separated, case-insensitive) |
 | `must_not_contain` | for `keyword` | fail if any of these appear |
 | `answer_key` | for `numeric` | the JSON key that holds the answer |
-| `answer_value` | for `numeric` | the correct number |
+| `answer_value` | for `numeric` or `sentences` | the correct number or a nonnegative integer sentence count |
 | `tolerance` | for `numeric` | allowed absolute error, default 0.01 |
 
 ```csv
@@ -165,6 +166,9 @@ register_provider("mine", MyProvider)
 
 ## Known limitations
 
+- The opt-in `sentences` check splits on `.`, `!` and `?` before whitespace or
+  the end of the response. It counts a final unpunctuated phrase and handles
+  decimals, `e.g.` and `i.e.`, but not every abbreviation.
 - Keyword matching is case-insensitive substring matching, so a correct
   paraphrase can fail ("Interest Rate Swap" against an expected "Interest Rate
   Swaps").
